@@ -16,6 +16,9 @@ const rolSueldos = (modulos) => (modulos.includes("sueldos-edita") ? "sueldos-ed
 // TM Distributor: "distributor" ve todo; "distributor-edita" además carga presupuestos, facturas, giros y pagos.
 const ROLES_DIST = [["", "Sin acceso"], ["distributor", "Solo lectura"], ["distributor-edita", "Edición"]];
 const rolDist = (modulos) => (modulos.includes("distributor-edita") ? "distributor-edita" : modulos.includes("distributor") ? "distributor" : "");
+// Otros Proyectos: "proyectos" ve (sin costos); "proyectos-edita" además carga y ve pago a los CM, Aequora y margen.
+const ROLES_OP = [["", "Sin acceso"], ["proyectos", "Solo lectura"], ["proyectos-edita", "Edición y costos"]];
+const rolOp = (modulos) => (modulos.includes("proyectos-edita") ? "proyectos-edita" : modulos.includes("proyectos") ? "proyectos" : "");
 const rolGastos = (modulos) => (modulos.includes("gastos-consolida") ? "gastos-consolida" : modulos.includes("gastos") ? "gastos" : "");
 
 export default function AdminTerraMare() {
@@ -71,6 +74,10 @@ export default function AdminTerraMare() {
     const modulos = [...u.modulos.filter((m) => m !== "distributor" && m !== "distributor-edita"), ...(rol ? [rol] : [])];
     ok(await supabase.from("tm_accesos").update({ modulos, updated_at: new Date().toISOString() }).eq("user_id", u.user_id));
   });
+  const cambiarOp = (u, rol) => cambiar(u, async () => {
+    const modulos = [...u.modulos.filter((m) => m !== "proyectos" && m !== "proyectos-edita"), ...(rol ? [rol] : [])];
+    ok(await supabase.from("tm_accesos").update({ modulos, updated_at: new Date().toISOString() }).eq("user_id", u.user_id));
+  });
   const cambiarLm = (u, rol) => cambiar(u, async () => {
     const email = u.email.toLowerCase();
     if (!rol) ok(await supabase.from("lm_accesos").delete().eq("email", email));
@@ -123,6 +130,7 @@ export default function AdminTerraMare() {
               <th>Gastos</th>
               <th>Sueldos</th>
               <th>Distributor</th>
+              <th>Otros Proyectos</th>
               {tableros.map((t) => <th key={t.id} className="admin-tablero">Tablero<br />{t.nombre}</th>)}
             </tr>
           </thead>
@@ -170,6 +178,13 @@ export default function AdminTerraMare() {
                       {ROLES_DIST.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
                     </select>
                   </td>
+                  <td data-l="Otros Proyectos">
+                    <select className="admin-select" aria-label={`Otros Proyectos para ${u.email}`} value={rolOp(u.modulos)}
+                      disabled={ocupado || !u.portal} onChange={(e) => cambiarOp(u, e.target.value)}
+                      title={u.portal ? "" : "Primero dale acceso al portal"}>
+                      {ROLES_OP.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+                    </select>
+                  </td>
                   {tableros.map((t) => (
                     <td key={t.id} data-l={`Tablero ${t.nombre}`}>
                       <input type="checkbox" aria-label={`Tablero ${t.nombre} para ${u.email}`} checked={u.tableros.includes(t.id)}
@@ -190,7 +205,7 @@ export default function AdminTerraMare() {
         "Solo lectura" ve Resultado y Dashboards.
         Gastos: "Carga" rinde sus propios gastos; "Carga y tesorería" además ve los de todos, concilia los resúmenes
         de tarjeta y marca los reembolsos pagados. Sueldos: "Uso" calcula y guarda tripulaciones; "Uso y carga de escalas" además
-        carga actas, divisas, parámetros y overrides (todo queda en el log de cambios). Distributor: "Solo lectura" ve presupuestos, facturas, cuenta y cashflow; "Edición" además carga. Los gastos los aprueban los administradores. El rol de cada miembro en un tablero se cambia desde el tablero, en "Miembros".
+        carga actas, divisas, parámetros y overrides (todo queda en el log de cambios). Distributor: "Solo lectura" ve presupuestos, facturas, cuenta y cashflow; "Edición" además carga. Otros Proyectos: "Solo lectura" ve días, reembolsables y certificados sin costos; "Edición y costos" además carga y ve pago a los Company Man, Aequora y margen. Los gastos los aprueban los administradores. El rol de cada miembro en un tablero se cambia desde el tablero, en "Miembros".
       </p>
     </div>
   );

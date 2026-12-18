@@ -27,6 +27,9 @@ const MODULOS = [
   { id:"distributor", codigo:"DI", nombre:"TM Distributor",
     descripcion:"Lancha M/V DISTRIBUTOR: presupuestos, facturas, cuenta con Magrausa y cashflow.",
     estado:"activo", url:"https://tm-distributor.vercel.app" },
+  { id:"proyectos", codigo:"OP", nombre:"Otros Proyectos",
+    descripcion:"Proyectos puntuales: personal por día, reembolsables y certificación mensual (Company Man VMOS).",
+    estado:"activo", url:"https://otros-proyectos.vercel.app" },
 ];
 
 /* Ruta interna del portal (#/tracker). */
@@ -311,6 +314,7 @@ function Portal({ user, permisos, onLogout }) {
     : id === "gastos" ? permisos.modulos.some((m) => m === "gastos" || m === "gastos-consolida")
     : id === "sueldos" ? permisos.modulos.some((m) => m === "sueldos" || m === "sueldos-edita")
     : id === "distributor" ? permisos.modulos.some((m) => m === "distributor" || m === "distributor-edita")
+    : id === "proyectos" ? permisos.modulos.some((m) => m === "proyectos" || m === "proyectos-edita")
     : permisos.modulos.includes(id));
   const nombre      = perfil?.nombre || user.email;
   const primerNombre = (perfil?.nombre || "").split(" ")[0];
